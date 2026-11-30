@@ -12,6 +12,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Transaction extends Model
 {
     /**
+     * Maximum safe nominal per transaction (Rp 999.999.999.999.999 / 15 digits)
+     * to prevent PHP/JS/database integer overflow on SUM() and keep UI tidy.
+     */
+    public const int MAX_AMOUNT = 999_999_999_999_999;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

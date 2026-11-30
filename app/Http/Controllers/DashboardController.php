@@ -95,14 +95,16 @@ class DashboardController extends Controller
         $validated = $request->validate([
             'type' => ['required', Rule::in([TransactionType::Income->value, TransactionType::Expense->value])],
             'title' => ['required', 'string', 'max:120'],
-            'amount' => ['required', 'integer', 'min:1'],
+            'amount' => ['required', 'integer', 'min:1', 'max:'.Transaction::MAX_AMOUNT],
             'occurred_at' => ['required', 'date'],
             'category' => ['required', 'string', Rule::in(array_keys(Transaction::categories()))],
             'description' => ['nullable', 'string', 'max:120'],
         ], [
             'title.required' => 'Judul transaksi wajib diisi.',
             'amount.required' => 'Nominal wajib diisi.',
+            'amount.integer' => 'Nominal tidak valid atau melebihi batas maksimal (Rp 999.999.999.999.999).',
             'amount.min' => 'Nominal harus lebih dari 0.',
+            'amount.max' => 'Nominal maksimal adalah Rp 999.999.999.999.999.',
             'occurred_at.required' => 'Tanggal transaksi wajib diisi.',
             'category.required' => 'Kategori wajib dipilih.',
         ]);

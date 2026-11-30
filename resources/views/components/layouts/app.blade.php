@@ -268,7 +268,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="modal-tx-amount" class="mb-1.5 block text-xs font-bold text-slate-700">Nominal (Rp)</label>
-                        <input id="modal-tx-amount" type="text" inputmode="numeric" name="amount" value="{{ old('amount') ? number_format((int) preg_replace('/\D+/', '', (string) old('amount')), 0, ',', '.') : '' }}" required placeholder="0" autocomplete="off" class="w-full rounded-xl bg-[#edf2f8] px-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-[#084734]/20 focus:outline-none">
+                        @php
+                            $oldAmountDigits = substr(preg_replace('/\D+/', '', (string) old('amount', '')), 0, 15);
+                            $oldAmountFormatted = $oldAmountDigits !== '' ? number_format((int) $oldAmountDigits, 0, ',', '.') : '';
+                        @endphp
+                        <input id="modal-tx-amount" type="text" inputmode="numeric" maxlength="19" name="amount" value="{{ $oldAmountFormatted }}" required placeholder="0" autocomplete="off" class="w-full rounded-xl bg-[#edf2f8] px-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-[#084734]/20 focus:outline-none">
                     </div>
                     <div>
                         <label class="mb-1.5 block text-xs font-bold text-slate-700">Tanggal</label>
@@ -377,8 +381,10 @@
             populateModalCategories(type, preferredCategory);
         }
 
+        const MAX_AMOUNT_DIGITS = 15;
+
         function formatThousandDots(raw) {
-            const digits = String(raw || '').replace(/\D+/g, '').replace(/^0+(?=\d)/, '');
+            const digits = String(raw || '').replace(/\D+/g, '').replace(/^0+(?=\d)/, '').slice(0, MAX_AMOUNT_DIGITS);
             return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         }
 
